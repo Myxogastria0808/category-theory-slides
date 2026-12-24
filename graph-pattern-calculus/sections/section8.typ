@@ -335,5 +335,5 @@ GPC が最終的に決めたいのは、次の問いの答えである。
 
   つまり、*有限個の概念と規則*だけで、無限に多くのパターンすべての意味が決まる。
 
-  #see(<sec-semantics-overview>)
+  #see(<sec-concat>, <sec-union>, <sec-repeat>)
 ]
