@@ -112,7 +112,7 @@ $u_0, dots, u_n$ はノード、$e_1, dots, e_n$ は有向辺または無向辺�
 
 - 有向の自己ループでは、(a) と (b) が同時に成り立つ
 - $"Paths"$ $dots.c$ すべての経路の集合
-- $"Paths"(G)$ $dots.c$ $G$ 内の経路の集合。*無限*でありうる
+- $"Paths"(G)$ $dots.c$ $G$ 内の経路の集合。*無限集合*になりうる
 
 == 経路の連接 <sec-path-concat>
 
@@ -125,10 +125,13 @@ $p$ の終点と $p'$ の始点が同じノードのとき、$p$ と $p'$ は*�
 #modern-table(
   columns: (auto, 1fr),
   align: (left, left),
+  inset: (x: 1.1em, y: 0.45em),
   [例], [結果],
   [$pathf(n_1, e_1, n_2) dot pathf(n_2, e_2, n_3)$], [$pathf(n_1, e_1, n_2, e_2, n_3)$],
-  [$pathf(n_1) dot pathf(n_1, e_1, n_2)$], [$pathf(n_1, e_1, n_2)$],
   [$pathf(n_2) dot pathf(n_1, e_1, n_2)$], [連接できない ($n_2 != n_1$)],
 )
 
 単一のノードからなる経路は、連接の*単位元*であり、結果を変えない。
+
+- 左から $dots.c$ $pathf(n_1) dot pathf(n_1, e_1, n_2) = pathf(n_1, e_1, n_2)$
+- 右から $dots.c$ $pathf(n_1, e_1, n_2) dot pathf(n_2) = pathf(n_1, e_1, n_2)$

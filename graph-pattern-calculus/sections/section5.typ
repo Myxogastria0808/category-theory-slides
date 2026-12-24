@@ -78,7 +78,8 @@ GPC の文法は、これですべてである (パターンと問合せをま�
   $ rho ::= simple | trail | shortest | shortest med simple | shortest med trail quad "(restrictor)" $
 ]
 
-結果の集合が*有限*となることを保証するための、経路に対する制限である。
+結果の集合が*有限*となることを保証するための、経路に対する制限である。\
+例: グラフに閉路があると、反復で何周でも回れるので、結果が*無限*になりうる。
 
 #modern-table(
   columns: (auto, 1fr),
@@ -119,6 +120,7 @@ GPC の文法は、これですべてである (パターンと問合せをま�
 #modern-table(
   columns: (auto, auto, 1fr),
   align: (left, center, left),
+  inset: (x: 1.1em, y: 0.45em),
   [演算], [記法], [意味],
   [連接 (concatenation)], [$pi_1 med pi_2$], [$pi_1$ に続けて $pi_2$],
   [和 (union)], [$pi_1 + pi_2$], [$pi_1$ または $pi_2$],
@@ -129,6 +131,10 @@ GPC の文法は、これですべてである (パターンと問合せをま�
 #v(0.5em)
 
 $pi^(0..infinity)$ は、まさに*クリーネスター*である。
+
+$(med)$ はノードパターンに使うので、*先に処理する範囲*は $[med]$ で示す。
+
+例: $expattern$ では、連接が先、和が後である。
 
 == 問合せ <sec-query>
 
@@ -145,41 +151,3 @@ $pi^(0..infinity)$ は、まさに*クリーネスター*である。
 #v(0.5em)
 
 例: $u = trail med [(x : A) redge(y)^(1..infinity) (z : B)]$
-
-== 例: パターンを木で書く
-
-通しの例のパターン $expattern$ は、次の構文木である。
-
-#let leaf(pos, body) = fletcher.node(
-  pos,
-  tight(body),
-  fill: box-fill-blue,
-  corner-radius: 4pt,
-  inset: 0.6em,
-)
-#let op(pos, body) = fletcher.node(
-  pos,
-  body,
-  fill: box-fill-gray,
-  corner-radius: 4pt,
-  inset: 0.6em,
-)
-#let branch(from, to) = fletcher.edge(from, to, stroke: 1.3pt + ink)
-#align(center, fletcher.diagram(
-  spacing: (2.2em, 2em),
-  op((2, 0), [和 $+$]),
-  op((1, 1), [連接]),
-  leaf((3, 1), $(x : A)$),
-  leaf((0, 2), $(x : A)$),
-  leaf((1, 2), $redge(y)$),
-  leaf((2, 2), $(z : B)$),
-  branch((2, 0), (1, 1)),
-  branch((2, 0), (3, 1)),
-  branch((1, 1), (0, 2)),
-  branch((1, 1), (1, 2)),
-  branch((1, 1), (2, 2)),
-))
-
-型も意味も、この木を*下から上へ*たどって決めていく。
-
-#smallnote[連接は二項演算だが、ここでは三つをまとめて描いた。]
