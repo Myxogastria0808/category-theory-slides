@@ -33,3 +33,6 @@
 // open questions, outlook and summary
 #include "./sections/section10.typ"
 #include "./sections/section11.typ"
+
+// references
+#include "./sections/section12.typ"
