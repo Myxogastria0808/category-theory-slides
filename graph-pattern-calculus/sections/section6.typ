@@ -124,7 +124,7 @@
 
 反復を入れ子にすると、$Group(Group(tau))$ のように $sans("Group")$ も入れ子になる。
 
-== 規則: 和 (または) <sec-rule-union>
+== 規則: 和 (「または」のイメージ) <sec-rule-union>
 
 $tau$ を「束縛されないかもしれない型」にする操作を、$tau^?$ と書く。
 
@@ -209,53 +209,109 @@ $tau$ を「束縛されないかもしれない型」にする操作を、$tau^
   named-rule([否定], $pi tack not theta : Bool$, $pi tack theta : Bool$),
 )
 
-== 規則: 連接と結合 <sec-rule-concat>
+== 規則: 条件付け <sec-rule-conditioning>
+
+#grid(
+  columns: (auto, 1fr),
+  column-gutter: 1.5em,
+  align: left + horizon,
+  text(1.1em, infer($cond(pi, theta) tack z : tau$, $pi tack theta : Bool$, $pi tack z : tau$)),
+  defbox[
+    $pi$ の中で、条件 $theta$ が*正しく型付け*され、$z$ が $tau$ 型なら、\
+    条件を付けたあとも、$z$ は *$tau$ 型のまま*である。
+  ],
+)
+
+#v(0.5em)
+
+条件は、解を*絞るだけ*なので、変数の型を変えない。
+
+例: $pi = (x : A) redge(y)^(1..infinity) (z : B)$ に、条件を付ける。
+
+#modern-table(
+  columns: (auto, 1fr, 1fr),
+  align: (left, left, left),
+  [条件 $theta$], [$pi tack theta : Bool$], [条件を付けたあとの型],
+  [$x.a = z.a$], [○ #h(0.3em) ($x$ も $z$ も $Node$ 型)], [どの変数も、そのまま],
+  [$x.a = y.a$], [× #h(0.3em) ($y$ は $Group(Edge)$ 型)], [型付けできない],
+)
+
+== 規則: 連接 <sec-rule-concat>
+
+連接 $pi_1 med pi_2$ の規則は、変数 $z$ が*どちらに書かれているか*で分かれる。
 
 #text(0.93em, grid(
   columns: (auto, auto, auto),
-  row-gutter: 2em,
   column-gutter: 1fr,
   align: top,
   named-rule(
-    [連接 (両側に出現)],
+    [$z$ が両側に出現],
     $pi_1 med pi_2 tack z : tau$,
     $pi_1 tack z : tau$,
     $pi_2 tack z : tau$,
     $tau in {Node, Edge}$,
   ),
-  named-rule([連接 (左側だけ)], $pi_1 med pi_2 tack z : tau$, $pi_1 tack z : tau$, $z in.not var(pi_2)$),
-  named-rule([連接 (右側だけ)], $pi_1 med pi_2 tack z : tau$, $pi_2 tack z : tau$, $z in.not var(pi_1)$),
+  named-rule([$z$ が左側だけに出現], $pi_1 med pi_2 tack z : tau$, $pi_1 tack z : tau$, $z in.not var(pi_2)$),
+  named-rule([$z$ が右側だけに出現], $pi_1 med pi_2 tack z : tau$, $pi_2 tack z : tau$, $z in.not var(pi_1)$),
+))
 
+#v(-0.6em)
+
+#modern-table(
+  columns: (auto, auto, auto, 1fr),
+  align: (left, left, left, left),
+  inset: (x: 0.9em, y: 0.56em),
+  [左側 $pi_1$], [右側 $pi_2$], [書かれている側], [全体 $pi_1 med pi_2$ での型],
+  [$(x)$], [$redge(y)$], [$x$ は左側だけ、$y$ は右側だけ], [$x$ は $Node$、$y$ は $Edge$],
+  [$(x) redge(y)$], [$(x)$], [$x$ は両側 (どちらも $Node$)], [$x$ は $Node$],
+  [$(x)$], [$redge(x)$], [$x$ は両側 ($Node$ と $Edge$)], [型付けできない],
+)
+
+両側に書いてよいのは、*同じ型の $Node$ 変数か $Edge$ 変数*だけである。
+
+== 規則: 結合 (join) <sec-rule-join>
+
+*結合* $Q_1, Q_2$ は、二つの問合せを並べて、*共通する変数*で結び付ける。
+
+#defbox[
+  例: #h(0.5em) $trail med (x) arrow.r (y)$, #h(0.5em) $trail med (x) arrow.r (z)$ #h(1em) (同じ $x$ から出る、二本の経路を探す)
+]
+
+連接と違い、経路どうしは*つながっていなくてよい*。
+
+#v(0.3em)
+
+#text(0.93em, grid(
+  columns: (auto, auto, auto),
+  column-gutter: 1fr,
+  align: top,
   named-rule(
-    [結合 (両側に出現)],
+    [$z$ が両側に出現],
     $Q_1, Q_2 tack z : tau$,
     $Q_1 tack z : tau$,
     $Q_2 tack z : tau$,
     $tau in {Node, Edge}$,
   ),
-  named-rule([結合 (左側だけ)], $Q_1, Q_2 tack z : tau$, $Q_1 tack z : tau$, $z in.not var(Q_2)$),
-  named-rule([結合 (右側だけ)], $Q_1, Q_2 tack z : tau$, $Q_2 tack z : tau$, $z in.not var(Q_1)$),
+  named-rule([$z$ が左側だけに出現], $Q_1, Q_2 tack z : tau$, $Q_1 tack z : tau$, $z in.not var(Q_2)$),
+  named-rule([$z$ が右側だけに出現], $Q_1, Q_2 tack z : tau$, $Q_2 tack z : tau$, $z in.not var(Q_1)$),
 ))
 
-#v(1em)
+#v(0.3em)
 
-#defbox[
-  両側に現れてよいのは、*同じ型の $Node$ 変数か $Edge$ 変数*だけである。
-]
+型の規則は、連接と同じである。
 
-== 規則: 制限子・命名・条件付け
+== 規則: 制限子・経路の命名
 
 #grid(
-  columns: (0.8fr, 1.1fr, 1.2fr),
+  columns: (1fr, 1fr),
   column-gutter: 1em,
   named-rule([制限子], $rho pi tack z : tau$, $pi tack z : tau$),
   named-rule([経路の命名], $x = rho pi tack z : tau$, $pi tack z : tau$, $z != x$),
-  named-rule([条件付け], $cond(pi, theta) tack z : tau$, $pi tack theta : Bool$, $pi tack z : tau$),
 )
 
 #v(1em)
 
-どれも、パターンの中の変数の型に影響しない。
+どちらも、パターンの中の変数の型に影響しない。
 
 == 適切な型付けとスキーマ <sec-schema>
 
