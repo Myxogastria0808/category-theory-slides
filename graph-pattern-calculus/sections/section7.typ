@@ -276,20 +276,25 @@ $sem(xi)$ は、式の形ごとに定義する。どれも、*経路*と*割当�
 #see(<sec-conform>, <sec-rule-union>)
 
 #slide[
-  例: 通しの例 $expattern$
+  例: 通しの例 $expattern$ #h(0.5em) (必要な変数は $x, y, z$)
 
-  #modern-table(
-    columns: (auto, auto, auto, 1fr),
-    align: (left, left, center, left),
-    inset: (x: 0.7em, y: 0.6em),
-    [], [集めた $mu$], [足りない変数], [補う $mu'$],
-    [左側], [${x |-> n_1, y |-> e_1, z |-> n_2}$], [なし], [$nobinding$],
-    [右側], [${x |-> n_1}$], [$y, z$], [${y |-> Nothing, z |-> Nothing}$],
-  )
+  #align(center, crop(
+    read("../assets/GPC_union_example.png", encoding: none),
+    x: (0.0165, 0.4965),
+    y: (0.394, 0.926),
+    height: 265pt,
+  ))
+]
 
-  #v(0.5em)
+#slide[
+  例: 通しの例 $expattern$ #h(0.5em) (必要な変数は $x, y, z$)
 
-  $dom(sch(pi)) = {x, y, z}$ なので、$mu union mu'$ は $x, y, z$ の*すべて*に値を持つ。
+  #align(center, crop(
+    read("../assets/GPC_union_example.png", encoding: none),
+    x: (0.504, 0.984),
+    y: (0.394, 0.926),
+    height: 265pt,
+  ))
 ]
 
 == 条件付け <sec-cond>
