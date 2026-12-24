@@ -124,7 +124,7 @@
 
 反復を入れ子にすると、$Group(Group(tau))$ のように $sans("Group")$ も入れ子になる。
 
-== 規則: 和 <sec-rule-union>
+== 規則: 和 (または) <sec-rule-union>
 
 $tau$ を「束縛されないかもしれない型」にする操作を、$tau^?$ と書く。
 
