@@ -64,6 +64,101 @@
   })
 }
 
+// tint colors for boxes and for the nodes of figures
+#let box-fill-gray = rgb("#EDEDED")
+#let box-fill-blue = rgb("#E3ECF8")
+
+// a light-tinted box for highlighting a definition or a key formula
+#let defbox(body) = block(
+  fill: box-fill-gray,
+  inset: (x: 0.9em, y: 0.6em),
+  radius: 4pt,
+  width: 100%,
+  body,
+)
+
+// a remark in small gray print
+#let smallnote(body) = block(above: 0.9em, below: 0pt, text(0.75em, fill: luma(110), body))
+
+// titled boxes side by side (each given as `(title, body)`), all as tall as
+// the tallest one. The height is measured up front, because `height: 100%`
+// in a grid cell resolves against the whole remaining slide and overflows
+#let label-row(gutter: 1em, ..boxes) = layout(size => {
+  let items = boxes.pos()
+  let col-w = (size.width - gutter * (items.len() - 1)) / items.len()
+  let make(item, h: auto) = block(
+    fill: box-fill-gray,
+    radius: 4pt,
+    inset: 0.8em,
+    width: col-w,
+    height: h,
+    // boxes shorter than `h` keep their text at the top
+    align(top + left)[
+      #text(weight: "bold", item.at(0))
+      #v(0.35em)
+      #item.at(1)
+    ],
+  )
+  let h = calc.max(..items.map(item => measure(make(item)).height))
+  grid(
+    columns: (col-w,) * items.len(),
+    column-gutter: gutter,
+    ..items.map(item => make(item, h: h)),
+  )
+})
+
+// show only a part of an image, scaled up to `width` (and shrunk further to
+// fit `height`, if given). `x`/`y` are the start/end fractions of the region.
+// The caller passes the image data, so that the path is resolved there:
+// `crop(read("../assets/foo.png", encoding: none), y: (0, 0.5))`
+#let crop(src, x: (0, 1), y: (0, 1), width: 100%, height: auto) = layout(size => {
+  let natural = measure(image(src))
+  let region-w = natural.width * (x.at(1) - x.at(0))
+  let region-h = natural.height * (y.at(1) - y.at(0))
+  let resolve(len, full) = if type(len) == ratio { full * len } else { len.to-absolute() }
+  let scale = resolve(width, size.width) / region-w
+  if height != auto {
+    scale = calc.min(scale, resolve(height, size.height) / region-h)
+  }
+  block(
+    width: region-w * scale,
+    height: region-h * scale,
+    clip: true,
+    // the slide body is vertically centered, so pin the oversized image to
+    // the top-left corner before shifting the wanted region into view
+    align(top + left, move(
+      dx: -natural.width * x.at(0) * scale,
+      dy: -natural.height * y.at(0) * scale,
+      box(
+        width: natural.width * scale,
+        height: natural.height * scale,
+        image(src, width: 100%, height: 100%),
+      ),
+    )),
+  )
+})
+
+// a booktabs-style table: no vertical rules, three horizontal rules (top,
+// below the header row, bottom), and zebra-striped body rows
+#let modern-table(columns: auto, align: auto, inset: (x: 1.1em, y: 0.6em), ..args) = {
+  let n = if type(columns) == array { columns.len() } else { columns }
+  let cells = args.pos()
+  // the header row is set apart by a bit of extra height, not by bold text
+  let header-inset = (x: inset.x, y: inset.y * 1.15)
+  table(
+    columns: columns,
+    align: align,
+    stroke: none,
+    inset: inset,
+    fill: (x, y) => if y == 0 { none } else if calc.rem(y, 2) == 1 { luma(242) } else { luma(252) },
+    table.hline(stroke: 0.8pt + luma(200)),
+    ..cells.slice(0, n).map(c => table.cell(inset: header-inset, c)),
+    table.hline(stroke: 0.5pt + luma(220)),
+    ..cells.slice(n),
+    table.hline(stroke: 0.8pt + luma(200)),
+  )
+}
+
 // section-divider slide for level 1 headings, using a lighter weight than
 // the theme's default `weight: "bold"`
 #let my-new-section-slide(config: (:), body) = centered-slide(config: config, [
