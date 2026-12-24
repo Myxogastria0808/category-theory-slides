@@ -153,365 +153,380 @@ $
   #v(0.5em)
 
   $sch(pi)$ は、もう求めた。残りは、$sem(pi)$ の求め方である。\
-これを、式の形ごとに定義していく。
+  これを、式の形ごとに定義していく。
 ]
 
-== ノードパターン <sec-atomic>
+// The rest of this chapter copies the definitions from the presenter's notes
+// word for word and in the same order, so that the two can be compared.
 
-#defbox[
-  $
-    sem((x : ell)) = {(pathf(n), {x |-> n}) mid(|) n in N, #h(0.4em) ell in lambda(n)}
-  $
+== 原子パターン (ノード・辺) <sec-atomic>
+
+#copied[
+  以降、プロパティグラフ $G = chevron.l N, E_d, E_u, lambda, endpoints, src, tgt, delta chevron.r$ を固定する。
+
+  - 変数 $x$ とラベル $ell$ は、どちらも省略できる。以下の $(x : ell)$ は、$(x)$、$(lab(ell))$、$()$ の場合も含む
+
+  #defbox[ノード：$sem((x : ell)) = {(pathf(n), mu) mid(|) n in N, #h(0.3em) ell in lambda(n) ifell}$]
+
+  - $x$ があるとき $mu = {x |-> n}$、ないとき $mu = nobinding$
 ]
 
-ラベルが合うノードを一つずつ、*辺のない経路*として返す。
+#slide[
+  #copied[
+    #defbox(tight(
+      grid(
+        columns: (auto, 1fr),
+        column-gutter: 0.6em,
+        row-gutter: 0.35em,
+        align: horizon,
+        [順向きの辺：],
+        $sem(redge(x : ell)) = setof(
+          (pathf(u_1, e, u_2), mu'),
+          e in E_d\,,
+          u_1 = src(e)\, #h(0.3em) u_2 = tgt(e)\,,
+          ell in lambda(e) ifell,
+        )$,
+        [逆向きの辺：],
+        $sem(ledge(x : ell)) = setof(
+          (pathf(u_2, e, u_1), mu'),
+          e in E_d\,,
+          u_1 = src(e)\, #h(0.3em) u_2 = tgt(e)\,,
+          ell in lambda(e) ifell,
+        )$,
+        [無向の辺：],
+        $sem(uedge(x : ell)) = setof(
+          (pathf(u_1, e, u_2), mu'),
+          e in E_u\,,
+          endpoints(e) = {u_1, u_2}\,,
+          ell in lambda(e) ifell,
+        )$,
+      ),
+    ))
 
-- $x$ がないとき、割当ては $nobinding$ になる
-- $ell$ がないとき、条件 $ell in lambda(n)$ は付かない
-
-#modern-table(
-  columns: (auto, 1fr),
-  align: (left, left),
-  [例], [通しの例のグラフでの、解の集合],
-  [$(x : A)$], [${(pathf(n_1), {x |-> n_1})}$],
-  [$(x)$], [${(pathf(n_1), {x |-> n_1}), #h(0.4em) (pathf(n_2), {x |-> n_2})}$],
-)
-
-== 辺パターン
-
-ラベルが合う辺 $e$ を一つずつ、*長さ 1 の経路*として返す。割当ては ${x |-> e}$ である。
-
-#modern-table(
-  columns: (auto, auto, 1fr),
-  align: (center, left, left),
-  [パターン], [経路], [$e$ の条件 (どれも $ell in lambda(e)$ が付く)],
-  [$redge(x : ell)$], [$pathf(u_1, e, u_2)$], [$e in E_d$, $u_1 = src(e)$, $u_2 = tgt(e)$],
-  [$ledge(x : ell)$], [$pathf(u_2, e, u_1)$], [$e in E_d$, $u_1 = src(e)$, $u_2 = tgt(e)$],
-  [$uedge(x : ell)$], [$pathf(u_1, e, u_2)$], [$e in E_u$, $endpoints(e) = {u_1, u_2}$],
-)
-
-- 順向きと逆向きは、経路に*並べる順*だけが違う
-- 無向では、$u_1 != u_2$ なら両方向の二つを返し、$u_1 = u_2$ なら一つだけを返す
-- $x$ や $ell$ がないときの扱いは、ノードパターンと同じである
+    - 辺の3つに共通: $x$ があるとき $mu' = {x |-> e}$、ないとき $mu' = nobinding$
+    - 順向きと逆向きの違いは、経路に並べる順番だけ ($u_1$ が始点、$u_2$ が終点なのは同じ)
+    - 無向の辺は、$u_1 != u_2$ なら $pathf(u_1, e, u_2)$ と $pathf(u_2, e, u_1)$ の両方を返す。$u_1 = u_2$ なら同じ経路なので1つだけ
+  ]
+]
 
 == 連接 <sec-concat>
 
-#defbox[
-  $
-    sem(pi_1 med pi_2) = lr({
-        (p_1 dot p_2, #h(0.3em) mu_1 union mu_2)
-        mid(|)
-        mat(
-          delim: #none, align: #left, row-gap: #0.4em,
-          (p_1, mu_1) in sem(pi_1)\, #h(0.4em) (p_2, mu_2) in sem(pi_2);
-          p_1 "と" p_2 "が連接可能";
-          mu_1 "と" mu_2 "が単一化可能";
-        )
-      })
-  $
+#copied[
+  #defbox[
+    $
+      sem(pi_1 med pi_2) = setof(
+        (p_1 dot p_2, #h(0.3em) mu_1 union mu_2),
+        (p_i, mu_i) in sem(pi_i) quad (i = 1, 2)\,,
+        p_1 "と" p_2 "が連接可能"\,,
+        mu_1 "と" mu_2 "が単一化可能",
+      )
+    $
+  ]
+
+  - 両方の解の組み合わせのうち、経路がつながり、割当てをまとめられるものだけが残る
+  - $pi_1$ と $pi_2$ に共通する変数は、必ず単一変数 ($Node$ か $Edge$) である (型システムが保証する)
+    - つまり、グループ変数や条件付き変数での暗黙の結合は許されない。経路変数は、そもそもパターンの中に現れない
 ]
-
-経路は*つなぎ*、割当ては*単一化*する。
-
-#v(0.5em)
-
-- 両側に現れる変数は、必ず単一変数である (型システムが保証する)
-- グループ変数や条件付き変数で、暗黙に結合することはできない
 
 #see(<sec-path-concat>, <sec-unify>, <sec-rule-concat>)
 
 #slide[
-  例: 通しの例のグラフで、$(x) redge(y)$ の解を求める。
+  #copied[
+    例: 辺が $n_1 redge(e_1) n_2$ の1本だけのグラフ (論文にはない補足)
 
-  辺パターン $redge(y)$ の解は、$(pathf(n_1, e_1, n_2), {y |-> e_1})$ の一つだけである。
-
-  #modern-table(
-    columns: (auto, auto, 1fr),
-    align: (left, left, left),
-    [$(x)$ の解], [経路], [連接の解],
-    [$(pathf(n_1), {x |-> n_1})$], [つながる], [$(pathf(n_1, e_1, n_2), {x |-> n_1, y |-> e_1})$],
-    [$(pathf(n_2), {x |-> n_2})$], [つながらない], [なし],
-  )
-
-  *同じ変数を二度使う*と、同じ要素であることを要求できる。
-
-  - $(x) arrow.r (x)$ では、${x |-> n_1}$ と ${x |-> n_2}$ を単一化できず、解はない
-  - $(x) arrow.r (x)$ がマッチするのは、*自己ループ*だけである
+    - $(x) redge(y)$: 1つ目の経路の終点と、2つ目の経路の始点が同じときだけ、つながる
+      - 部品 $(x)$ の解は、$(pathf(n_1), {x |-> n_1})$ と $(pathf(n_2), {x |-> n_2})$ の2つ
+      - 部品 #whole($redge(y)$) の解は、$(pathf(n_1, e_1, n_2), {y |-> e_1})$ の1つ
+      - $pathf(n_1) dot pathf(n_1, e_1, n_2)$: 終点 $n_1$ と始点 $n_1$ が同じなので、つながる
+      - $pathf(n_2) dot pathf(n_1, e_1, n_2)$: 終点 $n_2$ と始点 $n_1$ が違うので、つながらない
+      - よって、全体の解は $(pathf(n_1, e_1, n_2), {x |-> n_1, #h(0.3em) y |-> e_1})$ の1つだけ
+    - $(x) arrow.r (x)$: 経路はつながるが、${x |-> n_1}$ と ${x |-> n_2}$ を単一化できないので、解がない #box[(自己ループだけがマッチする)]
+  ]
 ]
 
 == 和 (「または」のイメージ) <sec-union>
 
-#defbox[
-  $
-    sem(pi_1 + pi_2) = {(p, mu union mu') mid(|) (p, mu) in sem(pi_1) union sem(pi_2)}
-  $
-  $mu'$ は、足りない変数 $dom(sch(pi_1 + pi_2)) without dom(mu)$ を、すべて $Nothing$ に写す。
+#copied[
+  #defbox[
+    $
+      sem(pi_1 + pi_2) = {(p, #h(0.3em) mu union mu') mid(|) (p, mu) in sem(pi_1) union sem(pi_2)}
+    $
+  ]
+
+  - 次の2段階で求める
+    + 集める: $pi_1$ の解と $pi_2$ の解を、1つの集合にまとめる ($sem(pi_1) union sem(pi_2)$ の $union$ は、集合の和)
+    + 補う: 各解に足りない変数があれば、$Nothing$ を入れる ($mu union mu'$ の $union$ は、割当ての単一化)
+      - 足りない変数 = 全体に必要な変数 − その解がもつ変数 = $dom(sch(pi_1 + pi_2)) without dom(mu)$
+      - $mu'$ $dots.c$ 足りない変数を、すべて $Nothing$ に写す割当て
+  - 補う理由: どの解も同じ変数をもつように揃え、スキーマに適合させるため #box[($dom(mu union mu') = dom(sch(pi_1 + pi_2))$)]
 ]
-
-+ *集める* $dots.c$ 両方のパターンの解を、すべて集める
-+ *補う* $dots.c$ 足りない変数に、$Nothing$ を入れる
-
-#v(0.5em)
-
-補うのは、割当てを*スキーマに適合*させるためである (変数に過不足がないこと)。
 
 #see(<sec-conform>, <sec-rule-union>)
 
-#slide[
-  例: 通しの例 $expattern$ #h(0.5em) (必要な変数は $x, y, z$)
+#let union-example = [
+  例: グラフ #whole($limits(n_1)_(lab(A)) redge(e_1) limits(n_2)_(lab(B))$) #box[(下の $lab(A), lab(B)$ はノードのラベル)] と、#whole(expattern) #box[(論文にはない補足)]
+]
+#let union-figure(x) = crop(
+  read("../assets/GPC_union_example.png", encoding: none),
+  x: x,
+  y: (0.394, 0.926),
+  height: 250pt,
+)
 
-  #align(center, crop(
-    read("../assets/GPC_union_example.png", encoding: none),
-    x: (0.0165, 0.4965),
-    y: (0.394, 0.926),
-    height: 265pt,
+#slide[
+  #copied(beside(
+    [
+      #union-example
+
+      - 左 ($pi_1$ の解): 足りない変数がないので $mu' = nobinding$。そのまま残る
+    ],
+    union-figure((0.0165, 0.4965)),
   ))
 ]
 
 #slide[
-  例: 通しの例 $expattern$ #h(0.5em) (必要な変数は $x, y, z$)
+  #copied(beside(
+    [
+      #union-example
 
-  #align(center, crop(
-    read("../assets/GPC_union_example.png", encoding: none),
-    x: (0.504, 0.984),
-    y: (0.394, 0.926),
-    height: 265pt,
+      - 右 ($pi_2$ の解): $y, z$ が足りないので、#whole($mu' = {y |-> Nothing, #h(0.3em) z |-> Nothing}$) #box[で補う]
+    ],
+    union-figure((0.504, 0.984)),
   ))
+]
+
+#slide[
+  #copied[
+    #union-example
+
+    - 全体に必要な変数は ${x, y, z}$
+    - 左の形の解: $mu = {x |-> n_1, #h(0.3em) y |-> e_1, #h(0.3em) z |-> n_2}$。足りない変数はないので、そのまま ($mu' = nobinding$)
+      - 結果: $mu union mu' = {x |-> n_1, #h(0.3em) y |-> e_1, #h(0.3em) z |-> n_2}$
+    - 右の形の解: $mu = {x |-> n_1}$。$y, z$ が足りないので、$mu' = {y |-> Nothing, #h(0.3em) z |-> Nothing}$ で補う
+      - 結果: $mu union mu' = {x |-> n_1, #h(0.3em) y |-> Nothing, #h(0.3em) z |-> Nothing}$
+  ]
 ]
 
 == 条件付け <sec-cond>
 
-#defbox[
-  $
-    sem(cond(pi, theta)) = {(p, mu) in sem(pi) mid(|) mu tack.rr theta}
-  $
-]
-
-$pi$ の解のうち、条件を満たすもの ($mu tack.rr theta$) だけを残す。
-
-#modern-table(
-  columns: (auto, 1fr),
-  align: (left, left),
-  inset: (x: 0.9em, y: 0.42em),
-  [条件], [成り立つとき],
-  [$mu tack.rr (x.a = c)$], [$delta(mu(x), a)$ が定義されていて、$c$ に等しい],
-  [$mu tack.rr (x.a = y.b)$], [$delta(mu(x), a)$ と $delta(mu(y), b)$ がどちらも定義されていて、等しい],
-  [$mu tack.rr (theta_1 and theta_2)$], [$mu tack.rr theta_1$ かつ $mu tack.rr theta_2$],
-  [$mu tack.rr (theta_1 or theta_2)$], [$mu tack.rr theta_1$ または $mu tack.rr theta_2$],
-  [$mu tack.rr (not theta)$], [$mu tack.rr theta$ でない],
-)
-
-== 反復 <sec-repeat>
-
-#defbox[
-  $
-    sem(pi^(n..m)) = union.big_(i = n)^m sempow(pi, i)
-  $
-]
-
-*ちょうど $i$ 回*繰り返した解 $sempow(pi, i)$ を、$n$ 回から $m$ 回まで集める。
-
-#modern-table(
-  columns: (auto, 1fr, 1fr),
-  align: (left, left, left),
-  [回数], [経路], [割当て],
-  [0 回], [$pathf(u)$ ($u$ は $G$ のノード)], [すべての変数を、空のリスト $lst()$ に写す],
-  [$i$ 回 \ ($i > 0$)],
-  [$p_1 dot dots dot p_i$],
-  [$collect((p_1, mu_1), dots, (p_i, mu_i))$ \ (それぞれ $(p_k, mu_k) in sem(pi)$)],
-)
-
-#slide[
-  割当ては、単一化ではなく $collect$ でまとめる。
-
+#copied[
   #defbox[
     $
-      collect((p_1, mu_1), dots, (p_n, mu_n))(x) = lst((p_1, mu_1 (x)), dots, (p_n, mu_n (x)))
+      sem(cond(pi, theta)) = {(p, mu) in sem(pi) mid(|) mu tack.rr theta}
     $
   ]
 
-  #v(0.5em)
+  - $pi$ の解のうち、条件 $theta$ を満たすものだけを残す
+  - $mu tack.rr theta$ ($mu$ が $theta$ を満たす) は、次のように帰納的に定義する
+    - $mu tack.rr (x.a = c)$ $<==>$ $delta(mu(x), a)$ が定義されていて、$c$ に等しい
+    - $mu tack.rr (x.a = y.b)$ $<==>$ $delta(mu(x), a)$ と $delta(mu(y), b)$ が定義されていて、互いに等しい
+    - $mu tack.rr (theta_1 and theta_2)$ $<==>$ $mu tack.rr theta_1$ かつ $mu tack.rr theta_2$
+    - $mu tack.rr (theta_1 or theta_2)$ $<==>$ $mu tack.rr theta_1$ または $mu tack.rr theta_2$
+    - $mu tack.rr (not theta)$ $<==>$ $mu tack.rr.not theta$
+  - $delta(mu(x), a)$ は、$x$ が束縛されたノードや辺の、プロパティ $a$ の値
+]
 
-  - 同じ変数に、*毎回違う値*が入ってよいからである
-  - その回の経路 $p_i$ と、その回の値 $mu_i (x)$ を組にして並べる
+== 反復 <sec-repeat>
 
-  #v(0.5em)
+#copied[
+  #defbox[
+    $
+      sem(pi^(n..m)) = union.big_(i = n)^m sempow(pi, i)
+    $
+  ]
 
-  これは、すべての $p_i$ が辺を持つときの*基本形*である (例外は、補足で扱う)。
+  - ちょうど $i$ 回繰り返した解 $sempow(pi, i)$ を、$n$ 回から $m$ 回まですべて集める
 
-  #see(<sec-edgeless>)
+  #defbox[0回：$sempow(pi, 0) = {(pathf(u), mu) mid(|) u "は" G "のノード"}$]
+
+  - どのノードでも「何もせず、その場にいる」が解になる。各変数の値は、空のリスト $lst()$
 ]
 
 #slide[
-  例: グラフ $n_1 redge(e_1) n_2 redge(e_2) n_3$ で、$(redge(y))^(2..2)$ の解を求める。
+  #copied[
+    #defbox(tight[
+      $n$回 ($n > 0$)：$sempow(pi, n) = setof(
+        (p, mu),
+        (p_1, mu_1)\, dots\, (p_n, mu_n) in sem(pi)\,,
+        p = p_1 dot dots dot p_n\,,
+        mu = collect((p_1, mu_1), dots, (p_n, mu_n)),
+      )$
+    ])
 
-  #align(center, crop(
-    read("../assets/GPC_repetition_example.png", encoding: none),
-    x: (0.0165, 0.4965),
-    y: (0.312, 0.913),
-    height: 265pt,
-  ))
+    - 経路は、連接と同じようにつなぐ
+    - 割当ては、$collect$ でリストにする
+      - 連接のように単一化しない理由: 同じ変数に、毎回違う値が入ってよいから
+
+    $collect$ の基本形: 変数ごとに、(その回の経路, その回の値) を順番に並べる
+
+    #defbox[
+      $
+        collect((p_1, mu_1), dots, (p_n, mu_n))(x) = lst((p_1, mu_1 (x)), dots, (p_n, mu_n (x)))
+      $
+    ]
+  ]
 ]
 
-#slide[
-  例: グラフ $n_1 redge(e_1) n_2 redge(e_2) n_3$ で、$(redge(y))^(2..2)$ の解を求める。
-
-  #align(center, crop(
-    read("../assets/GPC_repetition_example.png", encoding: none),
-    x: (0.504, 0.984),
-    y: (0.312, 0.913),
-    height: 265pt,
-  ))
+#let repetition-example = [
+  例: グラフ #whole($n_1 redge(e_1) n_2 redge(e_2) n_3$) #box[での、]#whole($(redge(y))^(2..2)$) #box[(論文にはない補足)]
 ]
-
-== 制限子 <sec-sem-restrictor>
-
-パターンの解のうち、経路が制限を満たすものだけを残す。
-
-#modern-table(
-  columns: (auto, 1fr),
-  align: (left, left),
-  [式], [残す解],
-  [$sem(trail pi)$], [$p$ に*同じ辺*が 2 回以上現れない],
-  [$sem(simple pi)$], [$p$ に*同じノード*が 2 回以上現れない],
-  [$sem(shortest xi)$], [*始点と終点が同じ*経路の中で、$p$ の長さが最小である],
+#let repetition-figure(x) = crop(
+  read("../assets/GPC_repetition_example.png", encoding: none),
+  x: x,
+  y: (0.312, 0.913),
+  height: 250pt,
 )
 
-- $xi$ は、$pi$, $trail pi$, $simple pi$ のいずれかである
-- 同じ長さの最短経路が複数あれば、すべて残る
-- $shortest trail pi$ は、先に $trail$ で絞ってから、その中の最短を選ぶ
+#slide[
+  #copied(beside(repetition-example, repetition-figure((0.0165, 0.4965))))
+]
 
 #slide[
-  #let pattern = $shortest med (x : A) scripts(arrow.r)^(1..infinity) (z : B)$
-  #grid(
-    columns: (auto, 1fr),
-    align: (left + horizon, center + horizon),
-    [例: \ #pattern],
-    graph-fig(
-      spacing: 4.6em,
-      gnode((0, 0), $n_1$, below: $A$),
-      gnode((1, 0), $n_2$, below: $B$),
-      gnode((2, 0), $n_3$),
-      gnode((3, 0), $n_4$, below: $B$),
-      gedge((0, 0), (1, 0), $e_1$),
-      gedge((1, 0), (2, 0), $e_2$),
-      gedge((2, 0), (3, 0), $e_3$),
-      gedge((1, 0), (3, 0), $e_4$, bend: 35deg),
-    ),
-  )
+  #copied(beside(
+    [
+      #repetition-example
 
-  #modern-table(
-    columns: (auto, 1fr, auto, auto),
-    align: (left, left, center, center),
-    inset: (x: 1.1em, y: 0.45em),
-    [始点と終点], [経路], [長さ], [判定],
-    [$n_1$ から $n_2$], [$pathf(n_1, e_1, n_2)$], [1], [残す],
-    [$n_1$ から $n_4$], [$pathf(n_1, e_1, n_2, e_4, n_4)$], [2], [残す],
-    [$n_1$ から $n_4$], [$pathf(n_1, e_1, n_2, e_2, n_3, e_3, n_4)$], [3], [捨てる],
-  )
-
-  *始点と終点の組ごと*に比べるので、長さ 2 の経路も残る。
+      - 1回目 #whole($(pathf(n_1, e_1, n_2), {y |-> e_1})$) と、2回目 #whole($(pathf(n_2, e_2, n_3), {y |-> e_2})$) #box[をまとめる]
+      - 経路: $pathf(n_1, e_1, n_2, e_2, n_3)$
+      - $y$ の値: #whole($lst\((pathf(n_1, e_1, n_2), e_1),$) #whole($(pathf(n_2, e_2, n_3), e_2)\)$)
+    ],
+    repetition-figure((0.504, 0.984)),
+  ))
 ]
 
-== 経路の命名と結合
+== 反復: 辺のない経路 (長さ0) の問題 <sec-edgeless>
 
-#defbox[
-  $
-    sem(x = rho pi) = {(p, mu union {x |-> p}) mid(|) (p, mu) in sem(rho pi)}
-  $
+#copied[
+  基本形のままだと、解が無限個になりうる
+
+  - 例: $(x)^(1..infinity)$ (論文にはない補足)
+    - 何回繰り返しても経路は $pathf(n_1)$ のままだが、$x$ のリストは長さ $1, 2, 3, dots$ と伸び、すべて別の解になる
+  - 対処法 (論文では3つ挙げている)
+    + 辺のない経路にマッチしうる $pi$ の反復を、構文で禁止する (GQL標準の方法)
+      - 欠点: 問題のないパターンまで、一部禁止してしまう
+    + 実行時に、すべての $p_i$ が辺をもつときだけ $collect$ を定義する
+      - 欠点: $pi$ には解があるのに、$pi^(1..1)$ には解がないことがある
+    + 連続する辺のない経路を、1つにまとめてからリストにする (論文が提案し、以降で採用する#box[方法)]
+      - 辺のない経路がなければ基本形と一致するので、1と2を含んでいる
 ]
 
-見つけた*経路そのもの*を、変数 $x$ に束縛する。
+#slide[
+  #copied[
+    方法3の定義
 
-#v(0.8em)
+    - $p_1 dots.c p_n$ を、$p'_1 dots.c p'_ell$ に区切り直す
+      - 辺のある経路は、1つだけで1区間にする
+      - 連続する辺のない経路は、まとめて1区間にする
+    - 例 (論文の Figure 3): $p_1 dots.c p_10$ のうち $p_3, p_4, p_5, p_7, p_9, p_10$ に辺がないとき
+      - $p'_1 = p_1, #h(0.3em) p'_2 = p_2, #h(0.3em) p'_3 = p_3 p_4 p_5, #h(0.3em) p'_4 = p_6, #h(0.3em) p'_5 = p_7, #h(0.3em) p'_6 = p_8, #h(0.3em) p'_7 = p_9 p_10$
+    - 同じ区間に入った割当ては単一化し、$mu'_k$ とする (単一化できなければ、解にならない)
 
-#defbox[
-  $
-    sem(#$Q_1, Q_2$) = lr({
-        (macron(p)_1 times macron(p)_2, #h(0.3em) mu_1 union mu_2)
-        mid(|)
-        mat(
-          delim: #none, align: #left, row-gap: #0.4em,
-          (macron(p)_1, mu_1) in sem(Q_1)\, #h(0.4em) (macron(p)_2, mu_2) in sem(Q_2);
-          mu_1 "と" mu_2 "が単一化可能";
+    #defbox[
+      $
+        collect((p_1, mu_1), dots, (p_n, mu_n))(x) = lst((p'_1, mu'_1 (x)), dots, (p'_ell, mu'_ell (x)))
+      $
+    ]
+
+    - 上の $(x)^(1..infinity)$ では、何回繰り返しても1区間になるので、$x$ の値は $lst((pathf(n_1), n_1))$ だけになる
+    - 注意 8: 片方の値が $Nothing$ なら一致しなくてもよい、という弱い単一化を使うこともできる
+  ]
+]
+
+== 問合せ: 制限子 <sec-sem-restrictor>
+
+#copied[
+  $pi$ の解のうち、制限を満たす経路だけを残す
+
+  #defbox[
+    #grid(
+      columns: (auto, 1fr),
+      column-gutter: 0.6em,
+      row-gutter: 1em,
+      align: horizon,
+      [trail：], $sem(trail pi) = {(p, mu) in sem(pi) mid(|) p "に同じ辺が2回以上現れない"}$,
+      [simple：], $sem(simple pi) = {(p, mu) in sem(pi) mid(|) p "に同じノードが2回以上現れない"}$,
+    )
+  ]
+]
+
+#slide[
+  #copied[
+    #defbox(tight[
+      shortest：$sem(shortest xi) = lr({
+        (p, mu) in sem(xi) mid(|) len(p) = min setof(
+          len(p'),
+          (p', mu') in sem(xi)\,,
+          src(p') = src(p)\,,
+          tgt(p') = tgt(p),
         )
-      })
-  $
-]
+      })$
+    ])
 
-$macron(p)_1 times macron(p)_2$ は、経路の組を並べるだけである。\
-連接と違い、*経路をつなぐ必要がない* (共通する変数で結び付ける)。
-
-== 補足: 辺のない経路の反復 <sec-edgeless>
-
-$collect$ の基本形のままでは、解が*無限個*になりうる。
-
-例: $(x)^(1..infinity)$ は、何回繰り返しても経路が伸びず、リストだけが伸びる。
-
-#modern-table(
-  columns: (auto, auto, 1fr),
-  align: (center, left, left),
-  [回数], [経路], [$x$ の値 (基本形の $collect$)],
-  [1], [$pathf(n_1)$], [$lst((pathf(n_1), n_1))$],
-  [2], [$pathf(n_1)$], [$lst((pathf(n_1), n_1), (pathf(n_1), n_1))$],
-  [3], [$pathf(n_1)$], [$lst((pathf(n_1), n_1), (pathf(n_1), n_1), (pathf(n_1), n_1))$],
-  [$dots.v$], [$dots.v$], [$dots.v$],
-)
-
-#slide[
-  論文では、三つの対処法を挙げている。
-
-  #modern-table(
-    columns: (auto, 1fr, 1fr),
-    align: (left, left, left),
-    inset: (x: 0.9em, y: 0.5em),
-    [方法], [内容], [特徴],
-    [1. 構文で禁止],
-    [辺のない経路にマッチしうる $pi$ は、反復できない],
-    [GQL 標準の方法。問題のないパターンも一部禁止する],
-    [2. 実行時に除外],
-    [すべての $p_i$ が辺を持つときだけ、$collect$ を定義する],
-    [$pi$ に解があるのに、$pi^(1..1)$ には解がないことがある],
-    [*3. まとめる*],
-    [連続する辺のない経路を、先に一つにまとめる],
-    [*論文が採用した方法* \ 1 と 2 を含む],
-  )
+    - 始点と終点が同じ経路どうしで比べ、一番短いものだけを残す
+      - $p$ $dots.c$ 残すかどうかを調べている経路
+      - $p'$ $dots.c$ 比較相手。$xi$ の解のうち、$p$ と始点も終点も同じもの ($p$ 自身も含む)
+      - $min{dots}$ $dots.c$ 比較相手の中で一番短い長さ。$len(p)$ がこれと等しければ残す
+    - 同じ長さの最短経路が複数あれば、すべて残る
+    - $xi$ は、$pi$、$trail pi$、$simple pi$ のいずれか
+      - $shortest trail$ は、先に $trail$ で絞り込み、その中で最短のものを選ぶ
+  ]
 ]
 
 #slide[
-  *方法 3*: $p_1, dots, p_10$ のうち、$p_3, p_4, p_5, p_7, p_9, p_10$ に辺がないとき
+  #copied[
+    例: 次のグラフでの、$shortest med (x : A) scripts(arrow.r)^(1..infinity) (z : B)$ (論文にはない補足。$lab(A), lab(B)$ はノードのラベル)
 
-  #let seg(body, filled: true, span: 1) = table.cell(
-    colspan: span,
-    fill: if filled { box-fill-blue } else { box-fill-gray },
-    body,
-  )
-  #table(
-    columns: (auto, 1.7fr, 1.7fr, 1fr, 1fr, 1fr, 1.7fr, 1fr, 1.7fr, 1fr, 1fr),
-    stroke: 3pt + white,
-    align: center + horizon,
-    inset: (x: 0.3em, y: 0.5em),
-    [元の区切り],
-    seg($p_1$), seg($p_2$),
-    seg($p_3$, filled: false), seg($p_4$, filled: false), seg($p_5$, filled: false),
-    seg($p_6$),
-    seg($p_7$, filled: false),
-    seg($p_8$),
-    seg($p_9$, filled: false), seg($p_10$, filled: false),
-    [新しい区切り],
-    seg($p'_1$), seg($p'_2$),
-    seg($p'_3$, filled: false, span: 3),
-    seg($p'_4$),
-    seg($p'_5$, filled: false),
-    seg($p'_6$),
-    seg($p'_7$, filled: false, span: 2),
-  )
+    #grid(
+      columns: (auto, auto),
+      column-gutter: 2em,
+      align: horizon,
+      [グラフ：],
+      graph-fig(
+        spacing: 5em,
+        gnode((0, 0), $n_1$, above: $lab(A)$),
+        gnode((1, 0), $n_2$, above: $lab(B)$),
+        gnode((2, 0), $n_3$),
+        gnode((3, 0), $n_4$, above: $lab(B)$),
+        gedge((0, 0), (1, 0), $e_1$),
+        gedge((1, 0), (2, 0), $e_2$),
+        gedge((2, 0), (3, 0), $e_3$),
+        gedge((1, 0), (3, 0), $e_4$, bend: -35deg),
+      ),
+    )
 
-  #v(0.3em)
+    - $pathf(n_1, e_1, n_2)$: $n_1$ から $n_2$ への最短 (長さ1) なので、残す
+    - $pathf(n_1, e_1, n_2, e_4, n_4)$: $n_1$ から $n_4$ への最短 (長さ2) なので、残す
+    - $pathf(n_1, e_1, n_2, e_2, n_3, e_3, n_4)$: $n_1$ から $n_4$ へは長さ2の経路があるので、長さ3のこれは捨てる
+    - 全体の最短 (長さ1) だけを残すのではなく、始点と終点の組ごとに選ぶ
+  ]
+]
 
-  - 同じ区間の割当ては、単一化して $mu'_k$ にする (できなければ、解にならない)
-  - $collect(dots)(x) = lst((p'_1, mu'_1 (x)), dots, (p'_ell, mu'_ell (x)))$
-  - $(x)^(1..infinity)$ では、何回繰り返しても $lst((pathf(n_1), n_1))$ だけになる
+== 問合せ: 経路の命名
 
-  #smallnote[注意 8: 片方が $Nothing$ なら値が違ってもよい、という弱い単一化を使うこともできる。]
+#copied[
+  #defbox[
+    $
+      sem(x = rho med pi) = {(p, #h(0.3em) mu union {x |-> p}) mid(|) (p, mu) in sem(rho med pi)}
+    $
+  ]
+
+  - マッチした経路 $p$ そのものを、変数 $x$ の値にする
+]
+
+== 問合せ: 結合
+
+#copied[
+  #defbox[
+    $
+      sem(#$Q_1, Q_2$) = setof(
+        (macron(p)_1 times macron(p)_2, #h(0.3em) mu_1 union mu_2),
+        (macron(p)_i, mu_i) in sem(Q_i) quad (i = 1, 2)\,,
+        mu_1 "と" mu_2 "が単一化可能",
+      )
+    $
+  ]
+
+  - $macron(p)_1 = (p_1^1, dots, p_1^k)$ と $macron(p)_2 = (p_2^1, dots, p_2^l)$ に対し、$macron(p)_1 times macron(p)_2 = (p_1^1, dots, p_1^k, p_2^1, dots, p_2^l)$ #box[(経路のタプルを並べるだけ)]
+  - 連接との違い: 経路をつなぐ必要がなく、割当てが単一化できればよい
+  - 連接と同様に、共通する変数は必ず単一変数である (型システムが保証する)
 ]

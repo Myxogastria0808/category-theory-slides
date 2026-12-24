@@ -51,6 +51,15 @@
 // a label-only descriptor ":ℓ" without relation spacing around the colon
 #let lab(l) = $class("normal", :) #l$
 
+// { head | conditions }, with one condition per line
+#let setof(head, ..conds) = $display(lr({
+  #head mid(|)
+  #math.mat(delim: none, align: left, row-gap: 0.25em, ..conds.pos().map(c => (c,)))
+}))$
+
+// the side condition of a pattern whose label can be left out
+#let ifell = $#h(0.3em) "("ell "があるとき)"$
+
 // ---- inference rules ----
 
 // inline math may poke out of its line by a part of the leading; without any
@@ -59,6 +68,9 @@
   set par(leading: 0pt)
   body
 }
+
+// an inline formula that is kept on one line, clear of the lines around it
+#let whole(formula) = box(tight(formula))
 
 // an inference rule (curryst), conclusion first, then premises
 #let infer(conclusion, ..premises) = tight(prooftree(rule(conclusion, ..premises)))
@@ -76,8 +88,8 @@
 #let ink = luma(50)
 #let graph-fig(spacing: 5.5em, ..items) = fletcher.diagram(spacing: spacing, ..items)
 
-// a graph node, with optional labels/properties written underneath
-#let gnode(pos, name, below: none) = {
+// a graph node, with optional labels/properties written above or underneath
+#let gnode(pos, name, above: none, below: none) = {
   fletcher.node(
     pos,
     name,
@@ -86,6 +98,9 @@
     inset: 0pt,
     stroke: 1.3pt + ink,
   )
+  if above != none {
+    fletcher.node((rel: (0pt, 29pt), to: pos), text(0.8em, above), inset: 0pt)
+  }
   if below != none {
     fletcher.node((rel: (0pt, -29pt), to: pos), text(0.8em, below), inset: 0pt)
   }
@@ -128,3 +143,24 @@
 #let see(..targets) = align(right, text(0.7em, fill: luma(110))[
   $->$ #targets.pos().map(sec-ref).join([、])
 ])
+
+// ---- slides copied from the notes ----
+
+// the lines of the notes are long, so they are set a little smaller; the lines
+// are further apart than usual to make room for the labels above arrows
+#let copied(body) = {
+  set text(0.85em)
+  set par(leading: 0.85em, spacing: 1.1em)
+  set list(spacing: 0.85em)
+  set enum(spacing: 0.85em)
+  set block(spacing: 1.1em)
+  body
+}
+
+// the text of an example next to (a part of) its figure
+#let beside(body, figure) = grid(
+  columns: (1fr, auto),
+  column-gutter: 1.2em,
+  align: horizon,
+  body, figure,
+)
